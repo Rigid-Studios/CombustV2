@@ -14,11 +14,11 @@ layout(std430, binding = 0) buffer StateBuffer {
 };
 
 layout(std430, binding = 1) buffer OutletBuffer {
-    float outletPressure[]; // sample-major: [sample][cyl]
+    float outletPressure[]; // sample-major: [sample][cyl][channel:0=exh,1=intake,2=chamber]
 };
 
 layout(std430, binding = 2) readonly buffer PhaseBuffer {
-    float cylinderPhaseDeg[];
+    vec2 cylinderPhase[];
 };
 
 layout(push_constant) uniform EngineParams {
@@ -267,7 +267,8 @@ void main() {
     }
     barrier();
 
-    float cylPhase = cylinderPhaseDeg[cyl];
+    float cylPhase = cylinderPhase[cyl].x;
+    float cylScale = max(cylinderPhase[cyl].y, 0.0);
 
     for (uint step = 0u; step < params.steps; ++step) {
         bool readA = (step & 1u) == 0u;
@@ -329,7 +330,9 @@ void main() {
 
             float sparkSpread = angleDistance(crank, 360.0);
             float combustionKernel = exp(-0.5 * (sparkSpread * sparkSpread) / (10.0 * 10.0));
-            float combustion = params.throttle * params.fuelEnergy * combustionKernel;
+            float ignitionOn = (params.reserved >= 0.5) ? 1.0 : 0.0;
+            float rpmGate = clamp((params.rpm - 120.0) / 500.0, 0.0, 1.0);
+            float combustion = ignitionOn * rpmGate * params.throttle * params.fuelEnergy * combustionKernel * cylScale;
 
             if (i < 5u) {
                 float chamberWeight = 1.0 - float(i) / 5.0;
@@ -338,8 +341,8 @@ void main() {
 
             float intakeLift = valveLift(crank, 320.0, 580.0);
             float exhLift = valveLift(crank, 120.0, 400.0);
-            float areaIn = effectiveValveArea(params.intakeArea, intakeLift, 0.0115);
-            float areaEx = effectiveValveArea(params.exhaustArea, exhLift, 0.0105);
+            float areaIn = effectiveValveArea(params.intakeArea * cylScale, intakeLift, 0.0115);
+            float areaEx = effectiveValveArea(params.exhaustArea * cylScale, exhLift, 0.0105);
 
             float shearNorm = min(abs(dudx) * params.dx / max(abs(u), 1.0), 2.0);
             float gradNorm = min(abs(dpdx) / max(params.ambientPressure, 1.0), 1.5);
@@ -397,8 +400,12 @@ void main() {
             uint si = step / params.sampleStride;
             if (si < params.sampleCount) {
                 vec4 Uout = readA ? stateB[i] : stateA[i];
-                uint index = si * NUM_CYL + cyl;
-                outletPressure[index] = pressureFromConserved(Uout);
+                vec4 Uin = readA ? stateB[0u] : stateA[0u];
+                vec4 Uch = readA ? stateB[min(2u, nCells - 1u)] : stateA[min(2u, nCells - 1u)];
+                uint index = (si * NUM_CYL + cyl) * 3u;
+                outletPressure[index + 0u] = pressureFromConserved(Uout);
+                outletPressure[index + 1u] = pressureFromConserved(Uin);
+                outletPressure[index + 2u] = pressureFromConserved(Uch);
             }
         }
 

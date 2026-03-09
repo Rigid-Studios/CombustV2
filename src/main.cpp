@@ -49,6 +49,7 @@ constexpr uint32_t kSubstepsPerSample = 4;
 constexpr uint32_t kCylDelaySamples = 256;
 constexpr uint32_t kCollectorDelaySamples = 1024;
 constexpr uint32_t kTailModeCount = 8;
+constexpr uint32_t kOutletChannels = 3;
 constexpr float kPi = 3.14159265359f;
 constexpr float kAmbientPressure = 101325.0f;
 constexpr float kAmbientTemp = 293.0f;
@@ -204,6 +205,24 @@ struct EngineStateCpu {
     float combustionSharpness = 0.0f;
 };
 
+struct EnginePreset {
+    const char* label;
+    std::array<uint32_t, kNumCyl> firingOrder;
+    uint32_t activeCylinders;
+    float idleRpm;
+    float redlineRpm;
+    float displacementScale;
+    float intakeArea;
+    float exhaustArea;
+    float baseFuelEnergy;
+    float flywheelInertia;
+    std::array<float, 7> gearRatio;
+    float finalDrive;
+    float tailpipeLengthM;
+    float tailpipeRadiusM;
+    int materialIndex;
+};
+
 struct MaterialPreset {
     const char* key;
     const char* label;
@@ -265,6 +284,7 @@ struct VulkanApp {
     Buffer phaseBuffer;
 
     std::array<float, kNumCyl> phaseDeg{};
+    std::array<float, kNumCyl> phaseScale{};
 
     AudioRingBuffer audioRing;
     ma_device audioDevice{};
@@ -273,12 +293,20 @@ struct VulkanApp {
     EngineStateCpu engine;
 
     std::array<float, kNumCyl> prevOutletNorm{};
+    std::array<float, kNumCyl> prevIntakeNorm{};
+    std::array<float, kNumCyl> prevChamberNorm{};
+    std::array<float, kNumCyl> prevExhLift{};
+    std::array<float, kNumCyl> prevIntLift{};
     std::vector<float> outletScratch;
     std::vector<float> monoScratch;
     std::array<std::array<float, kCylDelaySamples>, kNumCyl> cylDelay{};
+    std::array<std::array<float, kCylDelaySamples>, kNumCyl> intakeDelay{};
     std::array<uint32_t, kNumCyl> cylDelayWrite{};
+    std::array<uint32_t, kNumCyl> intakeDelayWrite{};
     std::array<float, kCollectorDelaySamples> collectorDelay{};
+    std::array<float, kCollectorDelaySamples> intakeCollectorDelay{};
     uint32_t collectorDelayWrite = 0;
+    uint32_t intakeCollectorDelayWrite = 0;
     std::array<float, kTailModeCount> tailModeY1{};
     std::array<float, kTailModeCount> tailModeY2{};
     float tailHonkY1 = 0.0f;
@@ -290,10 +318,22 @@ struct VulkanApp {
     float tailRadiationPrev = 0.0f;
     float boomHpX1 = 0.0f;
     float boomHpY1 = 0.0f;
+    float reflectLP = 0.0f;
+    float intakeReflectLP = 0.0f;
+    float intakeModeY1 = 0.0f;
+    float intakeModeY2 = 0.0f;
+    float intakeShellY1 = 0.0f;
+    float intakeShellY2 = 0.0f;
     float turbLP = 0.0f;
+    float audioGate = 0.0f;
     std::array<float, kNumCyl> cylCycleMod{};
     std::array<float, kNumCyl> cylFuelTrim{};
-    std::array<bool, kNumCyl> cylSparkLatch{};
+    std::array<float, kNumCyl> cylFlowBias{};
+    std::array<float, kNumCyl> cylInjectorBias{};
+    std::array<float, kNumCyl> cylValveBias{};
+    std::array<float, kNumCyl> cylResidualGas{};
+    std::array<float, kNumCyl> cylWallTempK{};
+    std::array<float, kNumCyl> cylCombustLagDeg{};
     uint32_t randState = 0x1234abcd;
     float dcState = 0.0f;
     float audioGain = 14.0f;
@@ -302,7 +342,16 @@ struct VulkanApp {
     float tailpipeRadiusM = 0.026f;
     float honkFreqTrimHz = 0.0f;
     float honkGainTrim = 1.0f;
+    int enginePresetIndex = 0;
     int exhaustMaterialIndex = 0;
+    float engineIdleRpm = 980.0f;
+    float engineRedlineRpm = 12500.0f;
+    float engineDisplacementScale = 1.0f;
+    float engineBaseFuelEnergy = 1.85e7f;
+    float engineIntakeArea = 2.0e-4f;
+    float engineExhaustArea = 2.6e-4f;
+    float engineFinalDrive = 3.60f;
+    std::array<float, 7> engineGearRatio = {0.0f, 3.09f, 2.29f, 1.80f, 1.50f, 1.26f, 1.08f};
     bool highResolutionSolver = true;
     uint32_t solverCells = kHighResCells;
 
@@ -417,13 +466,15 @@ static void destroyBuffer(VulkanApp& app, Buffer& b) {
     }
 }
 
-static std::array<float, kNumCyl> buildV10PhaseMap() {
-    // 72-degree firing spacing, order: 1-6-5-10-2-7-3-8-4-9
-    constexpr std::array<uint32_t, kNumCyl> firingOrder = {1, 6, 5, 10, 2, 7, 3, 8, 4, 9};
+static std::array<float, kNumCyl> buildPhaseMap(const std::array<uint32_t, kNumCyl>& firingOrder, uint32_t activeCyl) {
     std::array<float, kNumCyl> phases{};
-    for (uint32_t i = 0; i < kNumCyl; ++i) {
-        uint32_t cyl = firingOrder[i] - 1;
-        phases[cyl] = static_cast<float>(i) * 72.0f;
+    phases.fill(0.0f);
+    uint32_t n = std::clamp(activeCyl, 1u, kNumCyl);
+    float spacing = 720.0f / static_cast<float>(n);
+    for (uint32_t i = 0; i < n; ++i) {
+        uint32_t cyl1 = firingOrder[i];
+        if (cyl1 == 0u || cyl1 > kNumCyl) continue;
+        phases[cyl1 - 1u] = static_cast<float>(i) * spacing;
     }
     return phases;
 }
@@ -437,6 +488,13 @@ static float wrap720(float deg) {
 static float shortest720Distance(float a, float b) {
     float d = std::fabs(a - b);
     return std::min(d, 720.0f - d);
+}
+
+static float valveLift720(float angleDeg, float openDeg, float closeDeg) {
+    float len = closeDeg - openDeg;
+    float x = (angleDeg - openDeg) / std::max(len, 1.0f);
+    x = std::clamp(x, 0.0f, 1.0f);
+    return std::sin(x * kPi);
 }
 
 static float pressureFromCell(const CellState& c) {
@@ -473,24 +531,139 @@ static float onePoleHP(float x, float cutoffHz, float& x1, float& y1) {
     return y;
 }
 
-static uint32_t mixHash(uint32_t x) {
-    x ^= x >> 16;
-    x *= 0x7feb352du;
-    x ^= x >> 15;
-    x *= 0x846ca68bu;
-    x ^= x >> 16;
-    return x;
-}
-
-static float hashSigned(uint32_t x) {
-    uint32_t h = mixHash(x);
-    return static_cast<float>(h & 0x00ffffffu) / 8388607.5f - 1.0f;
-}
-
 static float nextRandSigned(uint32_t& state) {
     state = state * 1664525u + 1013904223u;
     uint32_t bits = (state >> 8u) & 0x00ffffffu;
     return static_cast<float>(bits) / 8388607.5f - 1.0f;
+}
+
+static const std::array<EnginePreset, 4>& enginePresets() {
+    static const std::array<EnginePreset, 4> kPresets = {{
+        {
+            "5.2L V10 NA (Road)",
+            {1, 6, 5, 10, 2, 7, 3, 8, 4, 9},
+            10u,
+            980.0f,
+            9100.0f,
+            1.00f,
+            2.0e-4f,
+            2.6e-4f,
+            1.85e7f,
+            0.22f,
+            {0.0f, 3.09f, 2.29f, 1.80f, 1.50f, 1.26f, 1.08f},
+            3.60f,
+            1.20f,
+            0.026f,
+            0
+        },
+        {
+            "6.2L V8 Crossplane",
+            {1, 8, 4, 3, 6, 5, 7, 2, 0, 0},
+            8u,
+            820.0f,
+            7200.0f,
+            1.18f,
+            2.35e-4f,
+            2.95e-4f,
+            2.05e7f,
+            0.30f,
+            {0.0f, 2.97f, 2.07f, 1.43f, 1.00f, 0.84f, 0.67f},
+            3.42f,
+            1.42f,
+            0.030f,
+            1
+        },
+        {
+            "3.0L I6 Turbo (Pulse Split)",
+            {1, 5, 3, 6, 2, 4, 0, 0, 0, 0},
+            6u,
+            760.0f,
+            6800.0f,
+            0.82f,
+            1.75e-4f,
+            2.20e-4f,
+            1.65e7f,
+            0.19f,
+            {0.0f, 4.10f, 2.35f, 1.52f, 1.14f, 0.87f, 0.70f},
+            3.15f,
+            1.55f,
+            0.028f,
+            2
+        },
+        {
+            "4.5L V10 GT (High Rev)",
+            {1, 6, 5, 10, 2, 7, 3, 8, 4, 9},
+            10u,
+            1120.0f,
+            9800.0f,
+            0.92f,
+            1.9e-4f,
+            2.45e-4f,
+            1.92e7f,
+            0.17f,
+            {0.0f, 3.30f, 2.35f, 1.78f, 1.42f, 1.18f, 1.02f},
+            3.78f,
+            0.98f,
+            0.024f,
+            3
+        }
+    }};
+    return kPresets;
+}
+
+struct PhasePack {
+    float phaseDeg;
+    float scale;
+};
+
+static void uploadPhaseBuffer(VulkanApp& app) {
+    std::array<PhasePack, kNumCyl> packed{};
+    for (uint32_t i = 0; i < kNumCyl; ++i) {
+        packed[i].phaseDeg = app.phaseDeg[i];
+        packed[i].scale = app.phaseScale[i];
+    }
+    std::memcpy(app.phaseBuffer.mapped, packed.data(), sizeof(packed));
+}
+
+static void applyEnginePreset(VulkanApp& app, int presetIndex, bool keepVehicleState) {
+    const auto& presets = enginePresets();
+    int idx = std::clamp(presetIndex, 0, static_cast<int>(presets.size()) - 1);
+    const EnginePreset& p = presets[static_cast<size_t>(idx)];
+    app.enginePresetIndex = idx;
+    app.engineIdleRpm = p.idleRpm;
+    app.engineRedlineRpm = p.redlineRpm;
+    app.engineDisplacementScale = p.displacementScale;
+    app.engineBaseFuelEnergy = p.baseFuelEnergy;
+    app.engineIntakeArea = p.intakeArea;
+    app.engineExhaustArea = p.exhaustArea;
+    app.engineFinalDrive = p.finalDrive;
+    app.engineGearRatio = p.gearRatio;
+    app.tailpipeLengthM = p.tailpipeLengthM;
+    app.tailpipeRadiusM = p.tailpipeRadiusM;
+    app.exhaustMaterialIndex = std::clamp(p.materialIndex, 0, 3);
+    app.engine.flywheelInertia = p.flywheelInertia;
+    app.phaseDeg = buildPhaseMap(p.firingOrder, p.activeCylinders);
+    app.phaseScale.fill(0.0f);
+    for (uint32_t i = 0; i < p.activeCylinders; ++i) {
+        uint32_t cyl1 = p.firingOrder[i];
+        if (cyl1 == 0u || cyl1 > kNumCyl) continue;
+        app.phaseScale[cyl1 - 1u] = 1.0f;
+    }
+    if (!keepVehicleState) {
+        app.control.gear = 1;
+        app.control.ignition = true;
+        app.control.starter = false;
+        app.control.starterLatch = 0.0f;
+        app.control.throttleTarget = 0.02f;
+        app.control.throttle = 0.02f;
+        app.engine.rpm = std::max(600.0f, p.idleRpm + 180.0f);
+        app.engine.crankDeg = 0.0f;
+        app.engine.wheelOmega = 0.0f;
+        app.engine.vehicleSpeedMps = 0.0f;
+    }
+    if (app.phaseBuffer.mapped != nullptr) {
+        uploadPhaseBuffer(app);
+    }
 }
 
 static const std::array<MaterialPreset, 4>& materialPresets() {
@@ -1023,29 +1196,61 @@ static void resetSolverState(VulkanApp& app, uint32_t cellCount) {
     }
     std::memcpy(app.stateBuffer.mapped, init.data(), init.size() * sizeof(CellState));
     std::fill(app.prevOutletNorm.begin(), app.prevOutletNorm.end(), 0.0f);
+    std::fill(app.prevIntakeNorm.begin(), app.prevIntakeNorm.end(), 0.0f);
+    std::fill(app.prevChamberNorm.begin(), app.prevChamberNorm.end(), 0.0f);
+    std::fill(app.prevExhLift.begin(), app.prevExhLift.end(), 0.0f);
+    std::fill(app.prevIntLift.begin(), app.prevIntLift.end(), 0.0f);
     for (auto& cyl : app.cylDelay) {
         cyl.fill(0.0f);
     }
+    for (auto& cyl : app.intakeDelay) {
+        cyl.fill(0.0f);
+    }
     app.collectorDelay.fill(0.0f);
+    app.intakeCollectorDelay.fill(0.0f);
     app.cylDelayWrite.fill(0u);
+    app.intakeDelayWrite.fill(0u);
     app.collectorDelayWrite = 0u;
+    app.intakeCollectorDelayWrite = 0u;
     app.tailModeY1.fill(0.0f);
     app.tailModeY2.fill(0.0f);
     app.tailHonkY1 = 0.0f;
     app.tailHonkY2 = 0.0f;
     app.tailShellY1 = 0.0f;
     app.tailShellY2 = 0.0f;
+    app.intakeModeY1 = 0.0f;
+    app.intakeModeY2 = 0.0f;
+    app.intakeShellY1 = 0.0f;
+    app.intakeShellY2 = 0.0f;
     app.tailSourceLP = 0.0f;
     app.tailThermalLP = 0.0f;
     app.tailRadiationPrev = 0.0f;
     app.boomHpX1 = 0.0f;
     app.boomHpY1 = 0.0f;
+    app.reflectLP = 0.0f;
+    app.intakeReflectLP = 0.0f;
     app.turbLP = 0.0f;
+    app.audioGate = 0.0f;
     app.cylCycleMod.fill(0.0f);
-    app.cylSparkLatch.fill(false);
     for (uint32_t c = 0; c < kNumCyl; ++c) {
         float trim = nextRandSigned(app.randState);
-        app.cylFuelTrim[c] = std::clamp(1.0f + trim * 0.055f, 0.88f, 1.12f);
+        float flow = nextRandSigned(app.randState);
+        float inj = nextRandSigned(app.randState);
+        float val = nextRandSigned(app.randState);
+        if (app.phaseScale[c] > 0.5f) {
+            app.cylFuelTrim[c] = std::clamp(1.0f + trim * 0.028f, 0.94f, 1.06f);
+            app.cylFlowBias[c] = std::clamp(1.0f + flow * 0.030f, 0.93f, 1.07f);
+            app.cylInjectorBias[c] = std::clamp(1.0f + inj * 0.022f, 0.94f, 1.06f);
+            app.cylValveBias[c] = std::clamp(1.0f + val * 0.025f, 0.93f, 1.07f);
+        } else {
+            app.cylFuelTrim[c] = 0.0f;
+            app.cylFlowBias[c] = 0.0f;
+            app.cylInjectorBias[c] = 0.0f;
+            app.cylValveBias[c] = 0.0f;
+        }
+        app.cylResidualGas[c] = 0.10f;
+        app.cylWallTempK[c] = kAmbientTemp + 40.0f;
+        app.cylCombustLagDeg[c] = 2.5f;
     }
     app.dcState = 0.0f;
     app.audioRing.readIndex.store(app.audioRing.writeIndex.load(std::memory_order_relaxed), std::memory_order_relaxed);
@@ -1062,7 +1267,7 @@ static void createComputePipeline(VulkanApp& app) {
 
     createBuffer(
         app,
-        sizeof(float) * kBlockSamples * kNumCyl,
+        sizeof(float) * kBlockSamples * kNumCyl * kOutletChannels,
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         app.outletBuffer
@@ -1070,14 +1275,14 @@ static void createComputePipeline(VulkanApp& app) {
 
     createBuffer(
         app,
-        sizeof(float) * kNumCyl,
+        sizeof(PhasePack) * kNumCyl,
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
         app.phaseBuffer
     );
 
-    app.phaseDeg = buildV10PhaseMap();
-    std::memcpy(app.phaseBuffer.mapped, app.phaseDeg.data(), app.phaseDeg.size() * sizeof(float));
+    app.phaseScale.fill(1.0f);
+    applyEnginePreset(app, app.enginePresetIndex, false);
 
     std::array<VkDescriptorSetLayoutBinding, 3> bindings{};
     bindings[0].binding = 0;
@@ -1176,7 +1381,7 @@ static void createComputePipeline(VulkanApp& app) {
 
     vkUpdateDescriptorSets(app.device, static_cast<uint32_t>(writes.size()), writes.data(), 0, nullptr);
 
-    app.outletScratch.resize(kBlockSamples * kNumCyl);
+    app.outletScratch.resize(kBlockSamples * kNumCyl * kOutletChannels);
     app.monoScratch.resize(kBlockSamples);
     resetSolverState(app, app.solverCells);
 }
@@ -1272,7 +1477,6 @@ static void updateDynamicsFromPressure(VulkanApp& app, float blockDt) {
     constexpr float crankRadius = 0.043f;
     constexpr float gearboxInertia = 0.12f;
     constexpr float wheelInertia = 2.6f;
-    constexpr float finalDrive = 3.60f;
     constexpr float wheelRadius = 0.335f;
     constexpr float g = 9.81f;
     constexpr float airDensity = 1.20f;
@@ -1282,7 +1486,12 @@ static void updateDynamicsFromPressure(VulkanApp& app, float blockDt) {
     float pressureTorque = 0.0f;
     float exTemp = 0.0f;
 
+    float activeCylSum = 0.0f;
     for (uint32_t cyl = 0; cyl < kNumCyl; ++cyl) {
+        float cylScale = app.phaseScale[cyl];
+        if (cylScale <= 0.001f) {
+            continue;
+        }
         uint32_t base = cyl * kMaxCells;
         const CellState& chamber = cells[base + 2];
         const CellState& tail = cells[base + (app.solverCells - 1)];
@@ -1290,18 +1499,17 @@ static void updateDynamicsFromPressure(VulkanApp& app, float blockDt) {
         float p = pressureFromCell(chamber);
         float phase = (app.engine.crankDeg + app.phaseDeg[cyl]) * (kPi / 180.0f);
         float force = (p - kAmbientPressure) * pistonArea;
-        pressureTorque += force * crankRadius * std::sin(phase);
-        exTemp += temperatureFromCell(tail);
+        pressureTorque += cylScale * force * crankRadius * std::sin(phase);
+        exTemp += cylScale * temperatureFromCell(tail);
+        activeCylSum += cylScale;
     }
 
-    exTemp /= static_cast<float>(kNumCyl);
+    exTemp /= std::max(activeCylSum, 1.0f);
 
-    // Close-ratio style box; neutral at index 0.
-    constexpr std::array<float, 7> gearRatio = {0.0f, 3.09f, 2.29f, 1.80f, 1.50f, 1.26f, 1.08f};
-    float gear = gearRatio[static_cast<size_t>(app.control.gear)];
-    float totalRatio = gear * finalDrive;
+    float gear = app.engineGearRatio[static_cast<size_t>(app.control.gear)];
+    float totalRatio = gear * app.engineFinalDrive;
 
-    float idleTargetRpm = 980.0f;
+    float idleTargetRpm = app.engineIdleRpm;
     float idleAssist = app.control.ignition
         ? std::clamp((idleTargetRpm - app.engine.rpm) / 1500.0f, 0.0f, 0.40f)
         : 0.0f;
@@ -1365,14 +1573,18 @@ static void updateDynamicsFromPressure(VulkanApp& app, float blockDt) {
     float chargeRatio = std::clamp(app.engine.manifoldKPa / 101.325f, 0.20f, 1.08f);
     float lambdaPower = std::clamp(1.05f - 0.55f * std::abs(app.engine.lambda - 0.92f), 0.58f, 1.08f);
     float maxCombTorque =
-        (125.0f + 585.0f * std::exp(-std::pow((app.engine.rpm - 8800.0f) / 3900.0f, 2.0f))) * chargeRatio * lambdaPower;
+        (125.0f + 585.0f * std::exp(-std::pow((app.engine.rpm - 8800.0f) / 3900.0f, 2.0f)))
+        * chargeRatio
+        * lambdaPower
+        * app.engineDisplacementScale;
     float combustionTorque = (app.control.ignition && !overrunFuelCut) ? throttleEff * maxCombTorque : 0.0f;
     float pressureAssistTorque = 0.030f * pressureTorque;
     float starterTorque = app.control.starter ? 120.0f * std::max(0.0f, 1.0f - app.engine.rpm / 1800.0f) : 0.0f;
     float antiStallTorque =
         (app.control.ignition && app.control.gear > 0) ? std::clamp((920.0f - app.engine.rpm) * 0.22f, 0.0f, 95.0f) : 0.0f;
-    float frictionTorque = 26.0f + 0.020f * app.engine.rpm + 0.0000035f * app.engine.rpm * app.engine.rpm;
-    float accessoryTorque = 9.0f + 16.0f * app.engine.drivelineLoadScale;
+    float frictionScale = std::clamp(0.62f + 0.48f * app.engineDisplacementScale, 0.45f, 1.45f);
+    float frictionTorque = frictionScale * (26.0f + 0.020f * app.engine.rpm + 0.0000035f * app.engine.rpm * app.engine.rpm);
+    float accessoryTorque = frictionScale * (9.0f + 16.0f * app.engine.drivelineLoadScale);
 
     float lockFromSlip = std::clamp(1.0f - std::abs(slip) / 55.0f, 0.0f, 1.0f);
     float speedCoupling = std::clamp(app.engine.vehicleSpeedMps / 6.0f, 0.0f, 1.0f);
@@ -1400,12 +1612,16 @@ static void updateDynamicsFromPressure(VulkanApp& app, float blockDt) {
     if (!app.control.ignition && !app.control.starter) {
         app.engine.rpm = std::max(0.0f, app.engine.rpm - blockDt * 600.0f);
     }
-    app.engine.rpm = std::clamp(app.engine.rpm, 0.0f, 12500.0f);
+    app.engine.rpm = std::clamp(app.engine.rpm, 0.0f, app.engineRedlineRpm + 500.0f);
     app.engine.crankDeg = wrap720(app.engine.crankDeg + app.engine.rpm * 6.0f * blockDt);
     app.engine.torqueNm = combustionTorque + pressureAssistTorque - frictionTorque - accessoryTorque;
     app.engine.wheelDriveTorqueNm = driveTorqueWheel;
     app.engine.engineLoadTorqueNm = clutchTorque + reflectedRoadTorque;
-    app.engine.exhaustTemp += (exTemp - app.engine.exhaustTemp) * std::min(1.0f, blockDt * 8.0f);
+    bool thermalActive = app.control.ignition || app.control.starter || app.engine.rpm > 350.0f;
+    float tempTarget = thermalActive ? exTemp : kAmbientTemp;
+    float tempRate = thermalActive ? 8.0f : 3.5f;
+    app.engine.exhaustTemp += (tempTarget - app.engine.exhaustTemp) * std::min(1.0f, blockDt * tempRate);
+    app.engine.exhaustTemp = std::clamp(app.engine.exhaustTemp, kAmbientTemp, 2400.0f);
 }
 
 static void pushWaveform(VulkanApp& app, const float* data, size_t count) {
@@ -1427,16 +1643,21 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
     push.ambientTemp = kAmbientTemp;
     float loadCombustionGain = 0.48f + 0.82f * app.engine.loadFactor;
     push.throttle = std::clamp(app.engine.throttleEffective * loadCombustionGain, 0.0f, 1.25f);
-    push.rpm = std::max(300.0f, app.engine.rpm);
+    float spinRpm = std::max(0.0f, app.engine.rpm);
+    push.rpm = spinRpm;
     push.crankDeg = app.engine.crankDeg;
     push.friction = 0.013f;
     push.heatTransfer = 0.34f;
     push.wallTemp = 510.0f + app.engine.throttleEffective * 130.0f + app.engine.loadFactor * 130.0f;
     push.reflection = -0.62f;
-    push.intakeArea = 2.0e-4f;
-    push.exhaustArea = 2.6e-4f;
+    push.intakeArea = app.engineIntakeArea;
+    push.exhaustArea = app.engineExhaustArea;
     float lambdaEnrichment = std::clamp(1.06f - app.engine.lambda, -0.22f, 0.25f);
-    push.fuelEnergy = 1.85e7f * (1.0f + 0.75f * app.engine.loadFactor + 0.55f * lambdaEnrichment);
+    push.fuelEnergy = app.engineBaseFuelEnergy * (1.0f + 0.75f * app.engine.loadFactor + 0.55f * lambdaEnrichment);
+    if (!app.control.ignition) {
+        push.fuelEnergy = 0.0f;
+    }
+    push.reserved = app.control.ignition ? 1.0f : 0.0f;
     push.steps = samples * substeps;
     push.sampleStride = substeps;
     push.sampleCount = samples;
@@ -1513,18 +1734,21 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
     float tailpipeLength = std::clamp(app.tailpipeLengthM, 0.35f, 2.40f);
     float primaryLength = std::clamp(tailpipeLength * 0.62f, 0.24f, 1.28f);
     float collectorLength = std::max(0.18f, tailpipeLength - primaryLength);
+    float intakeLength = std::clamp(0.30f + 0.56f * tailpipeLength, 0.24f, 1.80f);
+    float intakeCollectorLength = std::clamp(0.22f + 0.38f * tailpipeLength, 0.18f, 1.20f);
     float effectiveLength = std::max(0.25f, tailpipeLength + 0.35f * std::clamp(app.tailpipeRadiusM, 0.010f, 0.060f));
-    float loadAcousticGain = 0.52f + 1.05f * app.engine.loadFactor;
+    float loadAcousticGain = 0.56f + 1.08f * app.engine.loadFactor;
     float prrGain = 0.65f + 0.55f * app.engine.combustionSharpness;
     float manifoldNorm = std::clamp(app.engine.manifoldKPa / 101.325f, 0.20f, 1.0f);
+    float rpmNorm = std::clamp(app.engine.rpm / 12000.0f, 0.0f, 1.0f);
     bool overrun = app.engine.lambda > 1.24f;
+
     float thermalCutoff = 11500.0f / (1.0f + 1.3f * tailpipeLength * mat.lossScale);
     float sourceCutoff = 12500.0f / (1.0f + 1.1f * tailpipeLength * mat.lossScale);
     float thermalAlpha = 1.0f - std::exp(-2.0f * kPi * std::clamp(thermalCutoff, 40.0f, 18000.0f) / static_cast<float>(kAudioSampleRate));
     float sourceAlpha = 1.0f - std::exp(-2.0f * kPi * std::clamp(sourceCutoff, 40.0f, 18000.0f) / static_cast<float>(kAudioSampleRate));
-    float turbLowpassCut = 1850.0f / (1.0f + 0.90f * tailpipeLength * mat.lossScale);
-    float turbAlpha = 1.0f - std::exp(-2.0f * kPi * std::clamp(turbLowpassCut, 80.0f, 10000.0f) / static_cast<float>(kAudioSampleRate));
-    float boomHpCutoff = (180.0f / (1.0f + 0.65f * tailpipeLength)) * mat.boomHpScale;
+    float boomHpCutoff = (190.0f / (1.0f + 0.65f * tailpipeLength)) * mat.boomHpScale;
+
     float halfFund = mat.modeFreqScale * soundSpeed / (2.0f * effectiveLength);
     float honkTarget = mat.honkTargetHz + app.honkFreqTrimHz;
     if (std::string_view(mat.key) == "pvc" && tailpipeLength > 0.95f) {
@@ -1541,55 +1765,139 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
             bestMode = f;
         }
     }
+
     float honkFreq = std::clamp(0.70f * honkTarget + 0.30f * bestMode, 80.0f, 9000.0f);
     float honkQ = std::max(1.0f, mat.honkQ * (0.85f + 0.30f * app.engine.loadFactor));
     float honkGain = std::max(0.0f, mat.honkGain * app.honkGainTrim)
                    * std::exp(-0.016f * mat.lossScale * tailpipeLength * std::sqrt(std::max(bestMode, 20.0f)));
     float shellGain = mat.shellGain * (0.85f + 0.45f * app.engine.loadFactor);
-    float modalGainScale = mat.modalGainScale * (0.42f + 0.54f * app.engine.loadFactor);
-    float cycleVarDepth = 0.06f + 0.14f * app.engine.loadFactor;
-    float drive = app.audioGain * (0.88f + 0.44f * app.engine.loadFactor);
+    float modalGainScale = mat.modalGainScale * (0.30f + 0.40f * app.engine.loadFactor);
+    float drive = 0.28f * app.audioGain * (0.94f + 0.12f * app.engine.loadFactor);
+    float combustionGate = app.control.ignition ? std::clamp((spinRpm - 180.0f) / 950.0f, 0.0f, 1.0f) : 0.0f;
+    float flowGate = std::clamp(spinRpm / 450.0f, 0.0f, 1.0f);
+    float gateTarget = std::clamp(
+        0.88f * combustionGate
+        + 0.22f * flowGate
+        + (app.control.starter ? 0.18f : 0.0f),
+        0.0f,
+        1.0f
+    );
+
+    float intakeFund = std::clamp(soundSpeed / (4.0f * intakeLength), 110.0f, 1400.0f);
+    float intakeModeQ = 3.4f + 1.8f * rpmNorm;
 
     for (uint32_t s = 0; s < samples; ++s) {
         float bankL = 0.0f;
         float bankR = 0.0f;
-        for (uint32_t c = 0; c < kNumCyl; ++c) {
-            float pNorm = (outlet[s * kNumCyl + c] - kAmbientPressure) / kAmbientPressure;
-            float hp = pNorm - app.prevOutletNorm[c];
-            app.prevOutletNorm[c] = pNorm;
+        float intakeL = 0.0f;
+        float intakeR = 0.0f;
+        float valveTick = 0.0f;
 
-            float cfdPulse = hp * (7.0f + 3.2f * loadAcousticGain) + pNorm * (2.0f + 1.2f * manifoldNorm);
-            float cfdEnergy = std::fabs(hp) + 0.5f * std::fabs(pNorm);
+        for (uint32_t c = 0; c < kNumCyl; ++c) {
+            if (app.phaseScale[c] < 0.01f) {
+                uint32_t w = app.cylDelayWrite[c];
+                app.cylDelay[c][w] = 0.0f;
+                app.cylDelayWrite[c] = (w + 1) % kCylDelaySamples;
+                uint32_t iw = app.intakeDelayWrite[c];
+                app.intakeDelay[c][iw] = 0.0f;
+                app.intakeDelayWrite[c] = (iw + 1) % kCylDelaySamples;
+                continue;
+            }
+
+            uint32_t base = (s * kNumCyl + c) * kOutletChannels;
+            float pExNormTarget = std::clamp((outlet[base + 0] - kAmbientPressure) / kAmbientPressure, -0.25f, 0.25f);
+            float pInNormTarget = std::clamp((outlet[base + 1] - kAmbientPressure) / kAmbientPressure, -0.25f, 0.25f);
+            float pCylNormTarget = std::clamp((outlet[base + 2] - kAmbientPressure) / kAmbientPressure, -0.35f, 0.35f);
+            float pExPrev = app.prevOutletNorm[c];
+            float pInPrev = app.prevIntakeNorm[c];
+            float pCylPrev = app.prevChamberNorm[c];
+            float pExNorm = pExPrev + 0.42f * (pExNormTarget - pExPrev);
+            float pInNorm = pInPrev + 0.38f * (pInNormTarget - pInPrev);
+            float pCylNorm = pCylPrev + 0.36f * (pCylNormTarget - pCylPrev);
+            float hpEx = std::clamp(pExNorm - pExPrev, -0.14f, 0.14f);
+            float hpIn = std::clamp(pInNorm - pInPrev, -0.14f, 0.14f);
+            app.prevOutletNorm[c] = pExNorm;
+            app.prevIntakeNorm[c] = pInNorm;
+            app.prevChamberNorm[c] = pCylNorm;
 
             float cylAngle = wrap720(crankDeg + app.phaseDeg[c]);
-            float sparkDistance = shortest720Distance(cylAngle, 360.0f);
-            float sparkPulse = std::exp(-0.5f * (sparkDistance * sparkDistance) / (4.2f * 4.2f));
-            if (sparkPulse > 0.82f && !app.cylSparkLatch[c]) {
-                app.cylCycleMod[c] = nextRandSigned(app.randState) * cycleVarDepth;
-                app.cylSparkLatch[c] = true;
-            } else if (sparkPulse < 0.22f) {
-                app.cylSparkLatch[c] = false;
-            }
-            float cylTrim = app.cylFuelTrim[c] * (1.0f + app.cylCycleMod[c]);
-            float sparkBlend = std::clamp(0.45f + (0.022f - cfdEnergy) * 28.0f, 0.15f, 1.0f);
-            float combustionSource =
-                sparkPulse * prrGain * (0.11f + 0.30f * manifoldNorm + 0.22f * app.engine.loadFactor) * sparkBlend * cylTrim;
+            float exhLift = valveLift720(cylAngle, 120.0f, 400.0f);
+            float intLift = valveLift720(cylAngle, 320.0f, 580.0f);
+            float dExh = exhLift - app.prevExhLift[c];
+            float dInt = intLift - app.prevIntLift[c];
+            app.prevExhLift[c] = exhLift;
+            app.prevIntLift[c] = intLift;
+            valveTick += std::fabs(dExh) + 0.75f * std::fabs(dInt);
+
+            // Cycle-to-cycle imperfection from physical states:
+            // residual-gas carryover, wall temperature, and flow-driven burn lag.
+            float residualTarget = std::clamp(
+                0.08f
+                + 0.55f * exhLift
+                + 0.18f * std::max(0.0f, pExNorm - pInNorm)
+                + 0.12f * app.engine.loadFactor
+                - 0.28f * intLift,
+                0.02f,
+                0.95f
+            );
+            app.cylResidualGas[c] += (residualTarget - app.cylResidualGas[c]) * 0.025f;
+
+            float wallTargetK = 520.0f + 360.0f * app.engine.loadFactor + 65.0f * std::fabs(pExNorm);
+            app.cylWallTempK[c] += (wallTargetK - app.cylWallTempK[c]) * 0.0025f;
+
+            float burnLagTargetDeg = std::clamp(
+                2.0f
+                + 10.0f * app.cylResidualGas[c]
+                + 3.5f * std::max(0.0f, app.engine.lambda - 1.0f)
+                + 1.4f * std::fabs(hpIn)
+                + 0.0010f * app.engine.rpm
+                - 3.0f * app.engine.loadFactor,
+                -4.0f,
+                18.0f
+            );
+            app.cylCombustLagDeg[c] += (burnLagTargetDeg - app.cylCombustLagDeg[c]) * 0.035f;
+
+            float flowDrive = std::clamp(3.0f * hpIn + 2.1f * hpEx + 0.24f * std::sin((cylAngle + 24.0f * c) * (kPi / 180.0f)), -1.5f, 1.5f);
+            app.cylCycleMod[c] += (flowDrive - app.cylCycleMod[c]) * 0.08f;
+
+            float cfdPulse =
+                hpEx * (8.4f + 3.8f * loadAcousticGain) * app.cylFlowBias[c]
+                + pExNorm * (2.3f + 1.3f * manifoldNorm) * (0.15f + 0.85f * flowGate);
+            float cfdEnergy = std::fabs(hpEx) + 0.5f * std::fabs(pExNorm);
+
+            float sparkCenter = 360.0f + app.cylCombustLagDeg[c] * app.cylValveBias[c];
+            float flameSigma = 4.0f + 6.5f * app.cylResidualGas[c] + 1.6f * std::max(0.0f, app.engine.lambda - 1.0f);
+            float sparkDistance = shortest720Distance(cylAngle, sparkCenter);
+            float sparkPulse = std::exp(-0.5f * (sparkDistance * sparkDistance) / (flameSigma * flameSigma));
+
+            float thermalEff = std::clamp(1.0f - 0.00075f * std::max(0.0f, app.cylWallTempK[c] - 820.0f), 0.72f, 1.02f);
+            float residualEff = std::clamp(1.0f - 0.55f * app.cylResidualGas[c], 0.42f, 1.0f);
+            float cylTrim = app.cylFuelTrim[c] * app.cylInjectorBias[c] * (1.0f + 0.10f * app.cylCycleMod[c]);
+            float sparkBlend = std::clamp(0.44f + (0.020f - cfdEnergy) * 28.0f, 0.12f, 1.0f);
+            float combustionSource = sparkPulse
+                                   * prrGain
+                                   * (0.10f + 0.34f * manifoldNorm + 0.24f * app.engine.loadFactor)
+                                   * sparkBlend
+                                   * cylTrim
+                                   * thermalEff
+                                   * residualEff
+                                   * combustionGate;
+
+            float valveRelease = std::max(dExh, 0.0f) * std::clamp((pCylNorm - pExNorm) * 22.0f + 0.10f, 0.0f, 2.8f);
             float blowdownDistance = shortest720Distance(cylAngle, 136.0f);
-            float blowdownPulse = std::exp(-0.5f * (blowdownDistance * blowdownDistance) / (5.6f * 5.6f));
-            float blowdownSource = blowdownPulse * cylTrim * (0.05f + 0.28f * manifoldNorm + 0.36f * app.engine.loadFactor);
+            float blowdownPulse = std::exp(-0.5f * (blowdownDistance * blowdownDistance) / (5.2f * 5.2f));
+            float blowdownSource = (blowdownPulse * 0.70f + valveRelease * 1.35f)
+                                 * (0.04f + 0.30f * manifoldNorm + 0.42f * app.engine.loadFactor)
+                                 * cylTrim
+                                 * app.cylValveBias[c]
+                                 * (0.15f + 0.85f * flowGate);
+
             if (overrun) {
-                combustionSource *= 0.04f;
-                blowdownSource *= 0.34f;
+                combustionSource *= 0.03f;
+                blowdownSource *= 0.42f;
             }
 
             float source = cfdPulse + combustionSource + blowdownSource;
-            float cylBroadband = hashSigned(
-                (app.frameIndex + 1u) * 2654435761u
-                ^ (s + 3u) * 374761393u
-                ^ (c + 11u) * 668265263u
-            );
-            float cylNoiseGain = (0.010f + 0.055f * app.engine.loadFactor) * std::clamp(std::fabs(source) * 2.4f + 0.12f, 0.08f, 1.5f);
-            source += cylBroadband * cylNoiseGain;
 
             float lengthJitter = (static_cast<float>(c % 5) - 2.0f) * 0.024f;
             float effLength = primaryLength + lengthJitter;
@@ -1598,21 +1906,40 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
                 8.0f,
                 static_cast<float>(kCylDelaySamples - 2)
             ));
-
             uint32_t w = app.cylDelayWrite[c];
             app.cylDelay[c][w] = source;
             uint32_t r = (w + kCylDelaySamples - delay) % kCylDelaySamples;
             float delayed = app.cylDelay[c][r];
             app.cylDelayWrite[c] = (w + 1) % kCylDelaySamples;
 
+            float intakeGasp = hpIn * (3.8f + 2.0f * rpmNorm) + pInNorm * (1.4f + 0.8f * manifoldNorm);
+            float intakeGate = std::max(dInt, 0.0f) * std::clamp((pInNorm - pCylNorm) * 14.0f + 0.10f, 0.0f, 2.0f);
+            float intakeSource = (intakeGasp + intakeGate * (0.08f + 0.20f * rpmNorm)) * app.cylFlowBias[c];
+
+            float intakeLenJitter = (static_cast<float>((c + 2u) % 5u) - 2.0f) * 0.020f;
+            float intakeEffLength = std::max(0.20f, intakeLength + intakeLenJitter);
+            uint32_t intakeDelay = static_cast<uint32_t>(std::clamp(
+                intakeEffLength / std::max(soundSpeed, 250.0f) * static_cast<float>(kAudioSampleRate),
+                6.0f,
+                static_cast<float>(kCylDelaySamples - 2)
+            ));
+            uint32_t iw = app.intakeDelayWrite[c];
+            app.intakeDelay[c][iw] = intakeSource;
+            uint32_t ir = (iw + kCylDelaySamples - intakeDelay) % kCylDelaySamples;
+            float intakeDelayed = app.intakeDelay[c][ir];
+            app.intakeDelayWrite[c] = (iw + 1) % kCylDelaySamples;
+
             if (c < 5) {
                 bankL += delayed;
+                intakeL += intakeDelayed;
             } else {
                 bankR += delayed;
+                intakeR += intakeDelayed;
             }
         }
 
-        float bankMix = 0.57f * bankL + 0.57f * bankR + 0.18f * (bankL - bankR);
+        float bankMix = 0.58f * bankL + 0.58f * bankR + 0.17f * (bankL - bankR);
+        float intakeMix = 0.60f * intakeL + 0.60f * intakeR - 0.15f * (intakeL - intakeR);
 
         uint32_t collectorDelay = static_cast<uint32_t>(std::clamp(
             collectorLength / std::max(soundSpeed, 250.0f) * static_cast<float>(kAudioSampleRate),
@@ -1623,16 +1950,35 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
         uint32_t cr = (cw + kCollectorDelaySamples - collectorDelay) % kCollectorDelaySamples;
         float reflected = app.collectorDelay[cr];
         float reflectionBase = std::clamp(
-            (-0.58f + 0.22f * manifoldNorm + 0.12f * app.engine.loadFactor) * mat.reflectScale,
+            (-0.62f + 0.20f * manifoldNorm + 0.11f * app.engine.loadFactor) * mat.reflectScale,
             -0.96f,
-            0.15f
+            0.08f
         );
-        float reflectionDyn = 1.0f - 0.25f * std::tanh(std::fabs(bankMix) * 2.3f);
-        float reflectionMix = reflectionBase * reflectionDyn;
-        float scattering = 0.12f * std::tanh(bankMix * 1.9f) * (0.25f + 0.75f * app.engine.loadFactor);
-        float collectorOut = bankMix + reflected * reflectionMix + scattering;
+        float reflectionDyn = 1.0f - 0.28f * std::tanh(std::fabs(bankMix) * 2.4f);
+        app.reflectLP += 0.14f * (reflected - app.reflectLP);
+        float reflectedLow = app.reflectLP;
+        float reflectedHigh = reflected - reflectedLow;
+        float reflectedMix = reflectedLow * (reflectionBase * reflectionDyn)
+                          + reflectedHigh * (0.20f * reflectionBase * reflectionDyn);
+        float scattering = 0.13f * std::tanh(bankMix * 1.8f) * (0.28f + 0.75f * app.engine.loadFactor);
+        float collectorOut = bankMix + reflectedMix + scattering;
         app.collectorDelay[cw] = collectorOut;
         app.collectorDelayWrite = (cw + 1) % kCollectorDelaySamples;
+
+        uint32_t intakeCollectorDelay = static_cast<uint32_t>(std::clamp(
+            intakeCollectorLength / std::max(soundSpeed, 250.0f) * static_cast<float>(kAudioSampleRate),
+            8.0f,
+            static_cast<float>(kCollectorDelaySamples - 4)
+        ));
+        uint32_t icw = app.intakeCollectorDelayWrite;
+        uint32_t icr = (icw + kCollectorDelaySamples - intakeCollectorDelay) % kCollectorDelaySamples;
+        float intakeReflected = app.intakeCollectorDelay[icr];
+        app.intakeReflectLP += 0.18f * (intakeReflected - app.intakeReflectLP);
+        float intakeRefLow = app.intakeReflectLP;
+        float intakeRefHigh = intakeReflected - intakeRefLow;
+        float intakeCollectorOut = intakeMix + 0.36f * intakeRefLow + 0.08f * intakeRefHigh;
+        app.intakeCollectorDelay[icw] = intakeCollectorOut;
+        app.intakeCollectorDelayWrite = (icw + 1) % kCollectorDelaySamples;
 
         app.dcState += 0.0016f * (collectorOut - app.dcState);
         float acoustic = collectorOut - app.dcState;
@@ -1641,61 +1987,75 @@ static void runPhysicsBlock(VulkanApp& app, uint32_t samples) {
         app.tailThermalLP += thermalAlpha * (app.tailSourceLP - app.tailThermalLP);
         float thermalAcoustic = app.tailThermalLP;
 
-        float radiation = collectorOut - 0.92f * app.tailRadiationPrev;
+        float radiation = collectorOut - 0.90f * app.tailRadiationPrev;
         app.tailRadiationPrev = collectorOut;
 
-        float modalExcite = 0.78f * thermalAcoustic + 0.22f * acoustic + 0.45f * reflected;
+        float modalExcite = 0.74f * thermalAcoustic + 0.24f * acoustic + 0.33f * reflectedLow;
         float modalOut = 0.0f;
-        for (uint32_t m = 0; m < kTailModeCount; ++m) {
+        uint32_t modeCount = 5u;
+        for (uint32_t m = 0; m < modeCount; ++m) {
             float harmonic = static_cast<float>(m + 1);
             float fn = std::clamp(harmonic * halfFund, 65.0f, static_cast<float>(kAudioSampleRate) * 0.45f);
-            float q = ((10.0f + 1.8f * static_cast<float>(m))
-                     / (1.0f + 0.30f * mat.lossScale * tailpipeLength * harmonic))
-                    * mat.modalQScale * (0.78f + 0.22f * app.engine.loadFactor);
+            float q = ((8.2f + 1.2f * static_cast<float>(m))
+                     / (1.0f + 0.34f * mat.lossScale * tailpipeLength * harmonic))
+                    * mat.modalQScale * (0.74f + 0.18f * app.engine.loadFactor);
             float lowTrim = fn / (fn + 980.0f);
-            float viscothermalDamp = std::exp(-0.028f * mat.lossScale * tailpipeLength * std::sqrt(fn));
-            float gain = modalGainScale * std::pow(harmonic, -0.86f) * lowTrim * viscothermalDamp;
-            float mode = resonatorStep(modalExcite, fn, std::max(q, 2.0f), app.tailModeY1[m], app.tailModeY2[m]);
+            float viscothermalDamp = std::exp(-0.031f * mat.lossScale * tailpipeLength * std::sqrt(fn));
+            float gain = modalGainScale * std::pow(harmonic, -1.0f) * lowTrim * viscothermalDamp;
+            float mode = resonatorStep(modalExcite, fn, std::max(q, 1.6f), app.tailModeY1[m], app.tailModeY2[m]);
             modalOut += mode * gain;
+        }
+        for (uint32_t m = modeCount; m < kTailModeCount; ++m) {
+            app.tailModeY1[m] *= 0.96f;
+            app.tailModeY2[m] *= 0.96f;
         }
 
         float shellOut = resonatorStep(
             radiation,
             mat.shellFreqHz,
-            std::max(1.2f, mat.shellQ),
+            std::max(1.2f, mat.shellQ * 0.85f),
             app.tailShellY1,
             app.tailShellY2
-        ) * shellGain;
+        ) * (0.45f * shellGain);
         float honkOut = resonatorStep(
-            0.80f * modalExcite + 0.60f * radiation,
+            0.75f * modalExcite + 0.52f * radiation,
             honkFreq,
             honkQ,
             app.tailHonkY1,
             app.tailHonkY2
-        ) * honkGain;
-
-        float tubeOut = 0.66f * thermalAcoustic + 0.32f * radiation + 0.70f * modalOut + shellOut + honkOut;
+        ) * (0.72f * honkGain);
+        float tubeOut = 0.58f * thermalAcoustic + 0.28f * radiation + 0.50f * modalOut + shellOut + honkOut;
         tubeOut = onePoleHP(tubeOut, boomHpCutoff, app.boomHpX1, app.boomHpY1);
 
-        float white = hashSigned(
-            (app.frameIndex + 9u) * 2246822519u
-            ^ (s + 17u) * 3266489917u
+        float intakeMode = resonatorStep(intakeCollectorOut, intakeFund, intakeModeQ, app.intakeModeY1, app.intakeModeY2);
+        float intakeShell = resonatorStep(
+            intakeCollectorOut,
+            std::clamp(intakeFund * 2.8f, 220.0f, 4500.0f),
+            std::max(2.0f, intakeModeQ * 1.2f),
+            app.intakeShellY1,
+            app.intakeShellY2
         );
-        app.turbLP += turbAlpha * (white - app.turbLP);
-        float hiss = white - app.turbLP;
+        float intakePath = 0.66f * intakeCollectorOut + 0.42f * intakeMode + 0.20f * intakeShell;
 
-        float loadTone = std::clamp(0.20f + 0.75f * app.engine.loadFactor, 0.15f, 1.4f);
-        float directPath = 0.74f * acoustic + 0.44f * radiation + 0.22f * bankMix;
-        float resonantPath = 0.55f * modalOut + 0.24f * honkOut + 0.14f * shellOut + 0.22f * tubeOut;
-        float turbGain = (0.015f + 0.090f * app.engine.loadFactor)
-                       * std::clamp(std::fabs(bankMix) * 2.8f + std::fabs(acoustic) * 3.2f, 0.0f, 1.8f);
-        float raw = (0.80f + 0.22f * loadTone) * directPath
-                  + (0.42f + 0.16f * loadTone) * resonantPath
-                  + turbGain * hiss;
+        float loadTone = std::clamp(0.18f + 0.82f * app.engine.loadFactor, 0.12f, 1.45f);
+        float directPath = 0.88f * acoustic + 0.56f * radiation + 0.24f * bankMix;
+        float resonantPath = (0.36f * modalOut + 0.18f * honkOut + 0.10f * shellOut + 0.12f * tubeOut) * (0.2f + 0.8f * flowGate);
+        float intakeMixGain = (0.22f + 0.16f * (1.0f - app.engine.loadFactor)) * flowGate;
+        float valveNoise = valveTick
+                         * (0.002f + 0.014f * rpmNorm)
+                         * std::tanh(4.0f * (acoustic - 0.4f * intakeCollectorOut))
+                         * flowGate;
+
+        float raw = (0.96f + 0.22f * loadTone) * directPath
+                  + (0.30f + 0.12f * loadTone) * resonantPath
+                  + intakeMixGain * intakePath
+                  + valveNoise;
         float sample = std::tanh(raw * drive);
+        float gateRate = (gateTarget > app.audioGate) ? 0.010f : 0.0025f;
+        app.audioGate += (gateTarget - app.audioGate) * gateRate;
+        sample *= app.audioGate;
         app.monoScratch[s] = sample;
-        float a = std::abs(sample);
-        peak = std::max(peak, a);
+        peak = std::max(peak, std::abs(sample));
         crankDeg = wrap720(crankDeg + crankStep);
     }
 
@@ -1728,7 +2088,7 @@ static void renderGauge(const VulkanApp& app) {
     draw->PathArcTo(center, r, start, end, 96);
     draw->PathStroke(IM_COL32(65, 65, 70, 255), false, 18.0f);
 
-    float rpmNorm = std::clamp(app.engine.rpm / 12500.0f, 0.0f, 1.0f);
+    float rpmNorm = std::clamp(app.engine.rpm / std::max(1000.0f, app.engineRedlineRpm), 0.0f, 1.0f);
     ImU32 rpmColor = IM_COL32(
         static_cast<int>(80 + rpmNorm * 175.0f),
         static_cast<int>(120 + (1.0f - rpmNorm) * 80.0f),
@@ -1764,9 +2124,22 @@ static void renderGauge(const VulkanApp& app) {
 
 static void renderDashboard(VulkanApp& app) {
     ImGui::SetNextWindowSize(ImVec2(1080.0f, 760.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("V10 Performance Dashboard");
+    ImGui::Begin("Engine Performance Dashboard");
 
     ImGui::Text("Controls: W/S Throttle | Up/Down Shift | Space Ignition/Starter");
+    const auto& ePresets = enginePresets();
+    std::array<const char*, 4> engineLabels{};
+    for (size_t i = 0; i < ePresets.size(); ++i) {
+        engineLabels[i] = ePresets[i].label;
+    }
+    int presetIndex = std::clamp(app.enginePresetIndex, 0, static_cast<int>(ePresets.size()) - 1);
+    if (ImGui::Combo("Engine Preset", &presetIndex, engineLabels.data(), static_cast<int>(engineLabels.size()))) {
+        applyEnginePreset(app, presetIndex, false);
+        resetSolverState(app, app.solverCells);
+    }
+    const EnginePreset& activePreset = ePresets[static_cast<size_t>(app.enginePresetIndex)];
+    ImGui::Text("Active Cylinders: %u | Idle: %.0f RPM | Redline: %.0f RPM", activePreset.activeCylinders, app.engineIdleRpm, app.engineRedlineRpm);
+
     bool highRes = app.highResolutionSolver;
     if (ImGui::Checkbox("High Resolution Solver / Mesh (256 cells)", &highRes)) {
         app.highResolutionSolver = highRes;
