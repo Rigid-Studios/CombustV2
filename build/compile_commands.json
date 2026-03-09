@@ -1,0 +1,200 @@
+[
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_draw.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_draw.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_draw.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_draw.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_widgets.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_widgets.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_widgets.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_widgets.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_tables.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_tables.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_tables.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_tables.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_demo.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_demo.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/imgui_demo.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/imgui_demo.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends/imgui_impl_glfw.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends/imgui_impl_glfw.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/backends/imgui_impl_glfw.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/imgui_lib.dir/_deps/imgui-src/backends/imgui_impl_vulkan.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends/imgui_impl_vulkan.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends/imgui_impl_vulkan.cpp",
+  "output": "CMakeFiles/imgui_lib.dir/_deps/imgui-src/backends/imgui_impl_vulkan.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/implot-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/implot_lib.dir/_deps/implot-src/implot.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot.cpp",
+  "output": "CMakeFiles/implot_lib.dir/_deps/implot-src/implot.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/implot-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/implot_lib.dir/_deps/implot-src/implot_items.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot_items.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot_items.cpp",
+  "output": "CMakeFiles/implot_lib.dir/_deps/implot-src/implot_items.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/implot-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/implot_lib.dir/_deps/implot-src/implot_demo.cpp.o -c /Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot_demo.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/implot-src/implot_demo.cpp",
+  "output": "CMakeFiles/implot_lib.dir/_deps/implot-src/implot_demo.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++ -DENGINE_SHADER_PATH=\\\"/Users/umut/dev/repos/RealitySim/build/engine.comp.spv\\\" -DVK_ENABLE_BETA_EXTENSIONS -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src -I/Users/umut/dev/repos/RealitySim/build/_deps/imgui-src/backends -I/Users/umut/dev/repos/RealitySim/build/_deps/implot-src -I/Users/umut/dev/repos/RealitySim/build/_deps/miniaudio-src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/v10_sim.dir/src/main.cpp.o -c /Users/umut/dev/repos/RealitySim/src/main.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/src/main.cpp",
+  "output": "CMakeFiles/v10_sim.dir/src/main.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build",
+  "command": "/usr/bin/clang++  -I/Users/umut/dev/repos/RealitySim/build/_deps/miniaudio-src -O3 -DNDEBUG -std=c++20 -arch arm64 -o CMakeFiles/tube_test.dir/src/tube_test.cpp.o -c /Users/umut/dev/repos/RealitySim/src/tube_test.cpp",
+  "file": "/Users/umut/dev/repos/RealitySim/src/tube_test.cpp",
+  "output": "CMakeFiles/tube_test.dir/src/tube_test.cpp.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/context.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/context.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/context.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/context.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/init.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/init.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/init.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/init.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/input.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/input.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/input.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/input.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/monitor.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/monitor.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/monitor.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/monitor.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/platform.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/platform.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/platform.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/platform.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/vulkan.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/vulkan.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/vulkan.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/vulkan.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/window.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/window.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/window.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/window.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/egl_context.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/egl_context.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/egl_context.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/egl_context.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/osmesa_context.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/osmesa_context.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/osmesa_context.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/osmesa_context.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/null_init.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_init.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_init.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/null_init.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/null_monitor.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_monitor.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_monitor.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/null_monitor.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/null_window.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_window.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_window.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/null_window.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/null_joystick.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_joystick.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/null_joystick.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/null_joystick.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/cocoa_time.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_time.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_time.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/cocoa_time.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/posix_module.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/posix_module.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/posix_module.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/posix_module.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/posix_thread.c.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/posix_thread.c",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/posix_thread.c",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/posix_thread.c.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/cocoa_init.m.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_init.m",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_init.m",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/cocoa_init.m.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/cocoa_joystick.m.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_joystick.m",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_joystick.m",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/cocoa_joystick.m.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/cocoa_monitor.m.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_monitor.m",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_monitor.m",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/cocoa_monitor.m.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/cocoa_window.m.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_window.m",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/cocoa_window.m",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/cocoa_window.m.o"
+},
+{
+  "directory": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src",
+  "command": "/usr/bin/clang -D_GLFW_COCOA -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/include -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src -I/Users/umut/dev/repos/RealitySim/build/_deps/glfw-build/src -O3 -DNDEBUG -std=c99 -arch arm64 -fPIC -Wall -o CMakeFiles/glfw.dir/nsgl_context.m.o -c /Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/nsgl_context.m",
+  "file": "/Users/umut/dev/repos/RealitySim/build/_deps/glfw-src/src/nsgl_context.m",
+  "output": "_deps/glfw-build/src/CMakeFiles/glfw.dir/nsgl_context.m.o"
+}
+]

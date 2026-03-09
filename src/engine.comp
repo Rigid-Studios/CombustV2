@@ -1,0 +1,412 @@
+#version 460
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+const uint NUM_CYL = 10u;
+const uint NUM_CELLS = 256u;
+const float GAS_R = 287.0;
+const float CP_AIR = 1004.5;
+const float GAS_MU = 1.85e-5;
+const float PI = 3.14159265;
+
+layout(std430, binding = 0) buffer StateBuffer {
+    vec4 q[]; // rho, rho*u, E, unused
+};
+
+layout(std430, binding = 1) buffer OutletBuffer {
+    float outletPressure[]; // sample-major: [sample][cyl]
+};
+
+layout(std430, binding = 2) readonly buffer PhaseBuffer {
+    float cylinderPhaseDeg[];
+};
+
+layout(push_constant) uniform EngineParams {
+    float dt;
+    float dx;
+    float gammaGas;
+    float ambientPressure;
+
+    float ambientTemp;
+    float throttle;
+    float rpm;
+    float crankDeg;
+
+    float friction;
+    float heatTransfer;
+    float wallTemp;
+    float reflection;
+
+    float intakeArea;
+    float exhaustArea;
+    float fuelEnergy;
+    float reserved;
+
+    uint steps;
+    uint sampleStride;
+    uint sampleCount;
+    uint frameIndex;
+
+    uint activeCells;
+    uint pcPad0;
+    uint pcPad1;
+    uint pcPad2;
+} params;
+
+shared vec4 stateA[NUM_CELLS];
+shared vec4 stateB[NUM_CELLS];
+
+float clampPositive(float v, float mn) {
+    return max(v, mn);
+}
+
+float wrap720(float a) {
+    float v = mod(a, 720.0);
+    return (v < 0.0) ? (v + 720.0) : v;
+}
+
+float angleDistance(float a, float b) {
+    float d = abs(a - b);
+    return min(d, 720.0 - d);
+}
+
+float valveLift(float angleDeg, float openDeg, float closeDeg) {
+    float len = closeDeg - openDeg;
+    float x = (angleDeg - openDeg) / max(len, 1.0);
+    x = clamp(x, 0.0, 1.0);
+    return sin(x * PI);
+}
+
+float vanLeer(float dl, float dr) {
+    if (dl * dr <= 0.0) {
+        return 0.0;
+    }
+    return (2.0 * dl * dr) / (dl + dr);
+}
+
+vec3 primitiveFromConserved(vec4 U) {
+    float rho = clampPositive(U.x, 0.15);
+    float u = U.y / rho;
+    float eint = max(U.z - 0.5 * rho * u * u, 15000.0);
+    float p = max((params.gammaGas - 1.0) * eint, 2000.0);
+    return vec3(rho, u, p);
+}
+
+vec4 conservedFromPrimitive(vec3 W) {
+    float rho = clampPositive(W.x, 0.15);
+    float u = W.y;
+    float p = max(W.z, 2000.0);
+    float eint = p / (params.gammaGas - 1.0);
+    float E = eint + 0.5 * rho * u * u;
+    return vec4(rho, rho * u, E, 0.0);
+}
+
+vec3 fluxFromPrimitive(vec3 W) {
+    float rho = W.x;
+    float u = W.y;
+    float p = W.z;
+    float E = p / (params.gammaGas - 1.0) + 0.5 * rho * u * u;
+    return vec3(
+        rho * u,
+        rho * u * u + p,
+        u * (E + p)
+    );
+}
+
+vec3 toConserved3(vec3 W) {
+    vec4 U = conservedFromPrimitive(W);
+    return U.xyz;
+}
+
+float pressureFromConserved(vec4 U) {
+    vec3 W = primitiveFromConserved(U);
+    return W.z;
+}
+
+float temperatureFromConserved(vec4 U) {
+    vec3 W = primitiveFromConserved(U);
+    return W.z / (W.x * GAS_R);
+}
+
+vec3 riemannRusanov(vec3 WL, vec3 WR) {
+    vec3 FL = fluxFromPrimitive(WL);
+    vec3 FR = fluxFromPrimitive(WR);
+
+    vec3 UL = toConserved3(WL);
+    vec3 UR = toConserved3(WR);
+
+    float aL = sqrt(max(params.gammaGas * WL.z / WL.x, 1.0));
+    float aR = sqrt(max(params.gammaGas * WR.z / WR.x, 1.0));
+    float smax = max(abs(WL.y) + aL, abs(WR.y) + aR);
+
+    return 0.5 * (FL + FR) - 0.5 * smax * (UR - UL);
+}
+
+float effectiveValveArea(float seatArea, float liftNorm, float maxLift) {
+    if (liftNorm <= 0.0 || seatArea <= 1e-9) {
+        return 0.0;
+    }
+    float valveDiam = sqrt(4.0 * seatArea / PI) * 1.18;
+    float curtain = PI * valveDiam * (maxLift * liftNorm);
+    float transition = 0.55 + 0.45 * sqrt(clamp(liftNorm, 0.0, 1.0));
+    return min(seatArea, curtain) * transition;
+}
+
+float bensonIsentropicKernel(float pr, float g) {
+    float critical = pow(2.0 / (g + 1.0), g / (g - 1.0));
+    if (pr <= critical) {
+        return pow(2.0 / (g + 1.0), (g + 1.0) / (2.0 * (g - 1.0)));
+    }
+    float term = (2.0 * g / (g - 1.0)) * (pow(pr, 2.0 / g) - pow(pr, (g + 1.0) / g));
+    return sqrt(max(term, 0.0));
+}
+
+float bensonMachFromRatio(float pr, float g) {
+    float critical = pow(2.0 / (g + 1.0), g / (g - 1.0));
+    if (pr <= critical) {
+        return 1.0;
+    }
+    float expr = pow(1.0 / max(pr, 1e-5), (g - 1.0) / g) - 1.0;
+    return sqrt(max((2.0 / (g - 1.0)) * expr, 0.0));
+}
+
+float bensonCd(float liftNorm, float pr, float reynolds, float mach) {
+    float liftEffect = 0.30 + 0.70 * sqrt(clamp(liftNorm, 0.0, 1.0));
+    float ratioEffect = 0.92 - 0.28 * pr;
+    float reEffect = 1.0 - exp(-reynolds / 32000.0);
+    float machEffect = 1.0 - 0.10 * max(mach - 0.55, 0.0) * max(mach - 0.55, 0.0);
+    float base = 0.18 + 0.72 * liftEffect * ratioEffect * reEffect * machEffect;
+    return clamp(base, 0.12, 0.95);
+}
+
+float solveBensonValveMassFlow(float pUp, float pDown, float tUp, float areaEff, float liftNorm) {
+    if (areaEff <= 1e-10 || liftNorm <= 0.0) {
+        return 0.0;
+    }
+
+    float g = params.gammaGas;
+    float pr = clamp(pDown / max(pUp, 1.0), 1e-5, 1.0);
+    float mach = bensonMachFromRatio(pr, g);
+    float kernel = bensonIsentropicKernel(pr, g);
+    float ideal = areaEff * pUp * sqrt(g / (GAS_R * max(tUp, 120.0))) * kernel;
+    float dh = 2.0 * sqrt(max(areaEff, 1e-9) / PI);
+
+    float m = max(ideal * 0.72, 1e-6);
+    for (int it = 0; it < 6; ++it) {
+        float reynolds = max(abs(m) * dh / (max(areaEff, 1e-9) * GAS_MU), 200.0);
+        float cd = bensonCd(liftNorm, pr, reynolds, mach);
+        float target = cd * ideal;
+        float f = m - target;
+
+        float eps = max(abs(m) * 0.05, 1e-6);
+        float m2 = m + eps;
+        float re2 = max(abs(m2) * dh / (max(areaEff, 1e-9) * GAS_MU), 200.0);
+        float cd2 = bensonCd(liftNorm, pr, re2, mach);
+        float f2 = m2 - cd2 * ideal;
+        float df = (f2 - f) / eps;
+
+        if (abs(df) < 1e-5) {
+            m = mix(m, target, 0.65);
+        } else {
+            m -= f / df;
+        }
+        m = clamp(m, 0.0, ideal * 1.1);
+    }
+
+    return m;
+}
+
+float signedBensonMassFlow(float pA, float pB, float tA, float tB, float area, float liftNorm) {
+    if (area <= 1e-10 || liftNorm <= 0.0) {
+        return 0.0;
+    }
+    if (pA >= pB) {
+        return solveBensonValveMassFlow(pA, pB, tA, area, liftNorm);
+    }
+    return -solveBensonValveMassFlow(pB, pA, tB, area, liftNorm);
+}
+
+uint hashStep(uint x) {
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+float hashSigned(uint x) {
+    uint h = hashStep(x);
+    return float(h & 0x00ffffffu) / 8388607.5 - 1.0;
+}
+
+vec3 slopeVL(vec3 wm1, vec3 w0, vec3 wp1) {
+    return vec3(
+        vanLeer(w0.x - wm1.x, wp1.x - w0.x),
+        vanLeer(w0.y - wm1.y, wp1.y - w0.y),
+        vanLeer(w0.z - wm1.z, wp1.z - w0.z)
+    );
+}
+
+void main() {
+    uint i = gl_LocalInvocationID.x;
+    uint cyl = gl_WorkGroupID.y;
+
+    if (i >= NUM_CELLS || cyl >= NUM_CYL) {
+        return;
+    }
+
+    uint nCells = clamp(params.activeCells, 16u, NUM_CELLS);
+    bool cellActive = i < nCells;
+
+    uint base = cyl * NUM_CELLS;
+    if (cellActive) {
+        stateA[i] = q[base + i];
+    } else {
+        stateA[i] = vec4(1.18, 0.0, params.ambientPressure / max(params.gammaGas - 1.0, 0.1), 0.0);
+    }
+    barrier();
+
+    float cylPhase = cylinderPhaseDeg[cyl];
+
+    for (uint step = 0u; step < params.steps; ++step) {
+        bool readA = (step & 1u) == 0u;
+
+        if (cellActive) {
+            vec4 Uim2 = readA ? stateA[max(int(i) - 2, 0)] : stateB[max(int(i) - 2, 0)];
+            vec4 Uim1 = readA ? stateA[max(int(i) - 1, 0)] : stateB[max(int(i) - 1, 0)];
+            vec4 Ui   = readA ? stateA[i] : stateB[i];
+            vec4 Uip1 = readA ? stateA[min(i + 1u, nCells - 1u)] : stateB[min(i + 1u, nCells - 1u)];
+            vec4 Uip2 = readA ? stateA[min(i + 2u, nCells - 1u)] : stateB[min(i + 2u, nCells - 1u)];
+
+            vec3 Wim2 = primitiveFromConserved(Uim2);
+            vec3 Wim1 = primitiveFromConserved(Uim1);
+            vec3 Wi = primitiveFromConserved(Ui);
+            vec3 Wip1 = primitiveFromConserved(Uip1);
+            vec3 Wip2 = primitiveFromConserved(Uip2);
+
+            vec3 slope_im1 = slopeVL(Wim2, Wim1, Wi);
+            vec3 slope_i = slopeVL(Wim1, Wi, Wip1);
+            vec3 slope_ip1 = slopeVL(Wi, Wip1, Wip2);
+
+            vec3 WLm = Wim1 + 0.5 * slope_im1;
+            vec3 WRm = Wi - 0.5 * slope_i;
+
+            vec3 WLp = Wi + 0.5 * slope_i;
+            vec3 WRp = Wip1 - 0.5 * slope_ip1;
+
+            vec3 Fm = riemannRusanov(WLm, WRm);
+            vec3 Fp = riemannRusanov(WLp, WRp);
+
+            vec3 Unew3 = Ui.xyz - (params.dt / params.dx) * (Fp - Fm);
+            vec4 Unew = vec4(Unew3, 0.0);
+
+            float crank = wrap720(params.crankDeg + cylPhase + float(step) * params.dt * params.rpm * 6.0);
+
+            float rho = max(Wi.x, 0.2);
+            float u = Wi.y;
+            float p = Wi.z;
+            float T = p / (rho * GAS_R);
+
+            float Tim1 = temperatureFromConserved(Uim1);
+            float Tip1 = temperatureFromConserved(Uip1);
+            float dudx = (Wip1.y - Wim1.y) / (2.0 * params.dx);
+            float dpdx = (Wip1.z - Wim1.z) / (2.0 * params.dx);
+            float d2Tdx2 = (Tip1 - 2.0 * T + Tim1) / (params.dx * params.dx);
+
+            float a = sqrt(max(params.gammaGas * p / rho, 1.0));
+            float mach = abs(u) / a;
+            float edge = abs(float(i) / float(nCells - 1u) - 0.5) * 2.0;
+
+            float wallShear = params.friction * (1.0 + 0.75 * mach + 0.25 * edge) * u * abs(u);
+            float acousticFriction = params.friction * 0.0018 * abs(dpdx) * sign(u);
+            float heatToWall = params.heatTransfer * (1.0 + 0.35 * mach + 0.2 * edge) * (T - params.wallTemp);
+            float thermalDiff = 0.055 * params.heatTransfer * d2Tdx2;
+            float acousticHeatLoss = params.heatTransfer * 0.000022 * dpdx * dpdx / max(rho, 0.2);
+
+            float dMom = -wallShear - acousticFriction;
+            float dEnergy = -wallShear * u - heatToWall + thermalDiff - acousticHeatLoss;
+
+            float sparkSpread = angleDistance(crank, 360.0);
+            float combustionKernel = exp(-0.5 * (sparkSpread * sparkSpread) / (10.0 * 10.0));
+            float combustion = params.throttle * params.fuelEnergy * combustionKernel;
+
+            if (i < 5u) {
+                float chamberWeight = 1.0 - float(i) / 5.0;
+                dEnergy += combustion * chamberWeight;
+            }
+
+            float intakeLift = valveLift(crank, 320.0, 580.0);
+            float exhLift = valveLift(crank, 120.0, 400.0);
+            float areaIn = effectiveValveArea(params.intakeArea, intakeLift, 0.0115);
+            float areaEx = effectiveValveArea(params.exhaustArea, exhLift, 0.0105);
+
+            float shearNorm = min(abs(dudx) * params.dx / max(abs(u), 1.0), 2.0);
+            float gradNorm = min(abs(dpdx) / max(params.ambientPressure, 1.0), 1.5);
+            float turbEdgeIn = (i < 7u) ? intakeLift * (1.0 - intakeLift) : 0.0;
+            float turbEdgeEx = (i > nCells - 8u) ? exhLift * (1.0 - exhLift) : 0.0;
+            float turbGate = max(turbEdgeIn, turbEdgeEx);
+            if (turbGate > 0.0) {
+                uint seed = params.frameIndex * 65537u + step * 257u + cyl * 17u + i * 911u + 13u;
+                float n = hashSigned(seed);
+                float turbStrength = turbGate * (0.5 + 0.6 * shearNorm + 0.5 * gradNorm) * (0.12 + 0.24 * mach);
+                dMom += n * turbStrength;
+                dEnergy += abs(n) * turbStrength * 0.34 * a;
+            }
+
+            if (i == 0u) {
+                float mdot = signedBensonMassFlow(params.ambientPressure, p, params.ambientTemp, T, areaIn, intakeLift);
+
+                Unew.x += params.dt * (mdot / params.dx);
+                float intakeJet = 9.0 + 11.0 * intakeLift;
+                Unew.y += params.dt * (mdot * intakeJet / params.dx);
+                Unew.z += params.dt * (mdot * CP_AIR * params.ambientTemp / params.dx);
+            }
+
+            if (i == nCells - 1u) {
+                float mdotOut = signedBensonMassFlow(p, params.ambientPressure, T, params.ambientTemp, areaEx, exhLift);
+
+                Unew.x -= params.dt * (mdotOut / params.dx);
+                Unew.y -= params.dt * (mdotOut * u / params.dx);
+                Unew.z -= params.dt * (mdotOut * (Ui.z / max(rho, 0.2)) / params.dx);
+
+                float viscothermalLoss = exp(-(params.friction * 8.0 + params.heatTransfer * 0.12));
+                float pReflect = params.ambientPressure + params.reflection * viscothermalLoss * (p - params.ambientPressure);
+                float sealed = clamp(1.0 - exhLift, 0.0, 1.0);
+                vec3 Wtmp = primitiveFromConserved(Unew);
+                Wtmp.z = mix(Wtmp.z, pReflect, sealed);
+                Unew = conservedFromPrimitive(Wtmp);
+            }
+
+            Unew.y += params.dt * dMom;
+            Unew.z += params.dt * dEnergy;
+
+            vec3 Wstable = primitiveFromConserved(Unew);
+            Unew = conservedFromPrimitive(Wstable);
+
+            if (readA) {
+                stateB[i] = Unew;
+            } else {
+                stateA[i] = Unew;
+            }
+        }
+
+        barrier();
+
+        if (cellActive && i == nCells - 1u && params.sampleStride > 0u && (step % params.sampleStride) == 0u) {
+            uint si = step / params.sampleStride;
+            if (si < params.sampleCount) {
+                vec4 Uout = readA ? stateB[i] : stateA[i];
+                uint index = si * NUM_CYL + cyl;
+                outletPressure[index] = pressureFromConserved(Uout);
+            }
+        }
+
+        barrier();
+    }
+
+    if (cellActive) {
+        bool finalInA = (params.steps & 1u) == 0u;
+        q[base + i] = finalInA ? stateA[i] : stateB[i];
+    }
+}

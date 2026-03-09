@@ -1,0 +1,1940 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2867
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 HelveticaNeue;}
+{\colortbl;\red255\green255\blue255;\red237\green237\blue237;\red255\green255\blue255;\red51\green146\blue255;
+\red29\green42\blue63;\red25\green25\blue25;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c94510\c94510\c94510;\cssrgb\c100000\c100000\c100000\c10196;\cssrgb\c24314\c65098\c100000;
+\cssrgb\c14902\c21961\c31373;\cssrgb\c12941\c12941\c12941;\cssrgb\c0\c0\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs21\fsmilli10588 \cf2 \cb3 \expnd0\expndtw0\kerning0
+hello and welcome back last time we\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:06\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 started applying my new fluid simulation\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:08\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to combustion engines and today we're\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:11\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 going to expand this engine model and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:13\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 build a simple prototype application\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:15\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 that allows the user to design and test\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:18\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engines in real time before we get\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:20\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 started I'd like to thank BNG Raina\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Meister Joe and snow for supporting me\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 at the Master Mechanic level on patreon\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:29\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and Squarespace for sponsoring this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Squarespace [Sponsored Segment]
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:32\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 video this is my company's website and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:35\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the only reason why I mention it is\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:36\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 because it was made entirely using\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:38\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Squarespace I'm a programmer and at\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 various points in my career I was a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 full-time web developer but I wouldn't\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:44\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 say that I'm a web development expert\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 necessarily thankfully squarespace's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:49\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 fluid engine makes designing\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 professional websites very easy even if\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you don't have a web development\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:54\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 background in fact this website was\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:56\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 mostly made by my wife and she doesn't\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 0:58\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 have a software development background\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 this is what she thinks of it hey guys\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Mrs an the great here the website is\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:05\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 still a work in progress but getting it\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to the state was extremely easy thanks\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:09\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to Squarespace I highly recommend it if\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you need somewhere to start Squarespace\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 also offers a large variety of flexible\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:16\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 website templates for many categories\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and use cases after your website is live\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you can track page visits and visitor\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 activity through squarespace's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 comprehensive analytics features head to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 squarespace.com to start your free trial\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:30\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and when you're ready to launch go to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:32\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 squarespace.com theeg great to save 10%\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:36\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 off your first purchase of a domain or\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:37\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 website thanks to Squarespace for\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:39\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 sponsoring this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Last Episode Recap
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 video let's take a look at where we left\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:43\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 off last time probably the most common\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 complaint I got on my previous video was\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 my excessive use of Reverb some people\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:51\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 were worried that this would be a fixed\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 feature of the audio engine and I\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 understand the concern but don't worry\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the Reverb settings are completely\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 1:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 controllable by the user and the Reverb\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 can also be disabled for asset creators\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 who want completely dry audio I chose a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 heavier Reverb because it just sounded\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:08\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 more interesting to me but everyone's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 ears are different and the beauty of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine simulator is that you can choose\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 how you want your Creations to sound and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:17\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the application as much as possible\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:18\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 avoids imposing anything on your\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Creations for this video I'm going to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 use a different impulse response taken\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 from an outdoor environment which I\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 think you guys will prefer compared to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:29\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the previous\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:38\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 one just because I get a lot of comments\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 from people who are confused about what\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 I'm working on right now this is the old\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:45\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 version of engine simulator and I\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:47\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 usually call it the original engine\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:49\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 simulator or ES 2D I'm working on a new\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 program it's completely different from\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 this one and it's called es 3D or engine\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 2:58\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Simulator 3D at least that's its\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 temporary working name the most powerful\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 tool that\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 es3dstudios framework is designed for\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 realtime editing even while the engine\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:33\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 is running to demonstrate this I added a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Piranha Interpreter
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:36\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 piranha interpreter to this prototype\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:38\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 application which will make a lot of the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:40\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 demonstrations in this video a lot\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 easier to make whenever the script is\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:44\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 changed it's immediately reflected in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the application allowing the user to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 edit and interact with their engines in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 real time\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 3:58\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 es3dstudios because it's easier to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 implement than a complete interface and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:02\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 it's very powerful for the amount of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:04\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 time that I actually put into it as a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 starting point here's what the audio\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:09\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 sounded like last\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:13\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:18\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 time let's see if we can improve it it\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 should be noted that I've made a lot of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:22\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 fluid simulation Improvement since last\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:24\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 time which we're just going to casually\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 skip over for this video also everything\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:29\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you see in this video is a work in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 progress and I know it's not perfect but\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:33\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the goal is to make it better and that's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:35\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 going to take\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Updating the Cylinder Model
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:37\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 time first let's look at the cylinder\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:39\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 itself in the last video the cylinder\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 was modeled as a constant pressure\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:44\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 source so the volume and geometry of the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 cylinder was not taken into\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 consideration in reality the cylinder\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 has a finite volume and this affects the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 shape of the pressure pulse that is\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 emitted when the exhaust valve is opened\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 once this is added the sound of the the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 4:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exhaust pulse changes depending on the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 size of the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Applause]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 cylinder\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 now we can make the cylinder volume\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 oscillate in a sine wave to approximate\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:56\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the moving piston this is not how a real\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 5:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 piston moves but we're going to fix this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 later when we incorporate the mechanical\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 simulation with the added oscillation\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the cylinder generates a partial vacuum\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:30\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and can draw air in through the intake\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:32\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 tube which was completely disabled last\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:34\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 time up until now the intake stroke was\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:37\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 simulated by forcing the cylinder to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:39\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 atmospheric temperature and pressure at\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the beginning of each combustion\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:43\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 cycle the intake will change the way air\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 travels through the engine but it also\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 makes some sound itself we can apply the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 same logic that we used on the exhaust\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 system and directly sample the audio\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 that the intake produces and layer this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 on top of the audio generated by the ex\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 6:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exhaust system later I'm going to make\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the various audio sources change volume\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:04\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 depending on where the virtual\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:05\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 microphone is positioned in 3D space but\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:08\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 we'll save that for another video that\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 will allow you to walk around your\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:11\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine and listen to specific components\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 more closely than\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:16\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 others to make the engine RPM very\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Adding Rigid Body Physics
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 naturally we need to simulate the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 mechanical components of the engine I\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 took the physics engine I used for ES 2D\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and rote it completely for this project\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 with the new name planer which\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:30\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 complements the fluid simulation which\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:32\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 is called tubular now it's just a matter\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:35\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 of adding the most important mechanical\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:36\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 members of our simulation namely the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:39\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 crankshaft connecting rod and piston and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 then linking the volume of our cylinder\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:43\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to the current position of the Piston\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 based on the pressure computed inside\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the cylinder we can apply a downwards\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Force to the Piston which will allow the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine to run we are completely missing\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 a combustion model right now and I don't\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 want to use the old combustion model\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 7:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 model because it's going to be\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 completely replaced anyway so we'll go\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 with something very simple for now we'll\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:05\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 approximate the combustion event as an\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 instantaneous increase in the system's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:09\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 internal energy by the chemical energy\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 in the fuel this will happen when the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 Piston is at top dead center on the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:16\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 compression\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 stroke\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Variable Cross-sectional Area
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the final simulation feature we'll look\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:54\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 at today is variable cross-sectional\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 8:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 area I mentioned in my trumpet simulator\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 video that tubular didn't support tubes\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:02\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 that vary in diameter the main reason\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:05\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 for this is tubular is a rem solver\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:08\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 which solves the homogeneous form of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 this partial differential equation\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 effects like drag and variations in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 crosssectional area introduce Source\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:17\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 terms on the right side of this equation\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 which the solver doesn't natively know\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 how to account for I researched and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:24\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 implemented a few different techniques\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to account for Source terms and the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 final result Works reasonably well but\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:30\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 it needs further refinement it can be a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:33\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 bit unstable at times and extreme\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:35\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 changes in cross-sectional area can lead\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:37\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 to the simulation spawning demonic\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:47\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 entities taking the shape of the tubes\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:49\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 into consideration is important when\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:51\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 modeling things like Mufflers two-stroke\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 expansion Chambers and other more\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 complex ducts it might also fix the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 9:58\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 intonation problem in trumpet simulator\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 by modeling the bell and flare but I'll\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 leave that for another video we can use\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:06\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 our fluid visualizer to understand\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exactly what an expansion chamber does\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 and how it helps increase engine\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 efficiency I've made this very crude\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:15\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exaggerated expansion chamber just to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:17\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 demonstrate the effect that this device\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 has on the exhaust system the radius of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:22\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 this display corresponds to pressure we\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:24\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 can see that once the exhaust valve\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 opens a pressure pulse is emitted into\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the exhaust system when the pulse enters\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the expansion chamber it expands\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:33\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 outwards which also sends a wave in the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:35\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 opposite direction back towards the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:37\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exhaust port expansion Chambers are\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:40\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 carefully designed to time the arrival\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 of these waves in order to maximize\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:44\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 volumetric efficiency their exact design\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:47\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 is pretty complicated but we might talk\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:49\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 about them more when we look at two\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:51\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 stroke engines in a future video which\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 will be very soon by the way I've\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:55\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 already filmed a lot of the footage for\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 10:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 that video for now we can do a primitive\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 performance test of these expansion\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:02\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 chamber exhaust systems notice how the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:04\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine immediately changes speed when\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 swapping between the straight tube and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:09\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the expansion chamber suggesting a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:11\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 change in volumetric\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:24\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 efficiency\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Engine Tuning Demo
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the audio still has some quirks that\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 need to be worked out and I'm aware of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:53\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 these stray frequencies that can be\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:54\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 heard and occasional artifacts I want to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 emphasize again that that this is a work\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 11:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 in progress and there are still many\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 hours of research and programming ahead\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:04\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 before the audio is where I want it to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:06\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 be regardless I'm going to demonstrate\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:08\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 some basic Engine Tuning with this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 application like adjusting the idle\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:12\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 adjusting the exhaust system length and\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:14\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 adjusting the exhaust system\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 shape varying the base amount the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 throttle is open changes the engine's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 idle RP\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:45\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 varying the flywheel Mass Gives the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine more\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 12:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 inertia\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:22\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 both bore and stroke can be adjusted in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 real time but I haven't worked out all\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 of the issues with this yet because it\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:29\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 actually needs to physically resize\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 things while the engine is running which\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:33\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 is a little bit\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 13:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 challenging\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Big Bertha.
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 larger engines do also sound different\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 from smaller engines which is a good\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 sign and this wasn't always true in the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 original engine simulat\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:29\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 here's an example of a larger engine\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 that I\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 14:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 made\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 That One Guy at 3 AM Simulator
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:16\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 here's an engine with a fairly steady\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:17\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 idle and a longer exhaust system that\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:20\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you might find in a\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 car\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:28\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:42\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 I predict that this particular car\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:44\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 frequently finds itself in a Walmart\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:46\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 parking lot at 3:00\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:48\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 a.m. we can try adjusting the tubes on\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 Exhaust System Tuning and Other Adjustments
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:50\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the first example to see what effect\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:52\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 they\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 15:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 have\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 16:10\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 w\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 16:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 w\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 16:32\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 creating a choke point in the intake\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 16:34\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb3 causes the engine to lose volumetric\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 16:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 efficiency a similar thing happens in\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:00\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:16\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 exhaust increasing the ambient pressure\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 instantaneously causes a shock wave to\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 travel through the system which we hear\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 as a popping noise it also improves\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:26\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 engine performance\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:39\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 the opposite happens when reducing\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:41\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 ambient pressure which you can observe\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:43\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 in real life if you travel somewhere at\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:45\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 higher elevation where the pressure is\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:57\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 lower\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs30 \cf2 \cb6 The End
+\fs21\fsmilli10588 \cf0 \cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 17:59\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 there are millions of combinations of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:01\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 settings and even with just a single\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:03\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 cylinder and a very restricted set of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:05\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 inputs there's a surprising amount of\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:07\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 complexity to be found in this demo if\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:09\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 you want to try it out for yourself it's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:11\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 available to all my supporters on\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:13\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 patreon all of my patrons and today's\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:15\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 sponsor Squarespace are really what\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:17\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 allow me to continue doing this\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:19\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 full-time and without them it definitely\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:21\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 wouldn't be possible I hope you guys\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:23\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 enjoyed the video and I'll see you all\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:25\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 next\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:27\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb3 time\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10833 \cf4 \cb5 18:31\
+\pard\pardeftab720\partightenfactor0
+
+\fs21\fsmilli10588 \cf2 \cb6 [Music]}
